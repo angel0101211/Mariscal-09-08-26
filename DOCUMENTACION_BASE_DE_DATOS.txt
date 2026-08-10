@@ -1,0 +1,581 @@
+DOCUMENTACION DE BASE DE DATOS - SISTEMA MARISCAL
+=================================================
+
+Este archivo explica las tablas que usa el sistema y las migraciones que las crean o modifican.
+El proyecto esta hecho en Laravel + Filament, por eso hay tablas propias del sistema escolar y tablas internas de Laravel.
+
+
+RESUMEN GENERAL
+---------------
+
+Tablas principales del sistema:
+
+1. alumnos
+   Guarda la informacion de cada alumno.
+
+2. asistencias
+   Guarda los registros diarios de entrada y salida de cada alumno.
+
+3. configuraciones
+   Guarda datos generales del sistema, institucion, horarios y opciones del QR.
+
+Tablas internas de Laravel:
+
+4. users
+   Usuarios que pueden iniciar sesion en el panel.
+
+5. password_reset_tokens
+   Tokens para recuperacion de contrasena.
+
+6. sessions
+   Sesiones activas de usuarios.
+
+7. cache
+   Cache de Laravel.
+
+8. cache_locks
+   Bloqueos temporales usados por Laravel.
+
+9. jobs
+   Cola de trabajos pendientes.
+
+10. job_batches
+    Grupos de trabajos en cola.
+
+11. failed_jobs
+    Trabajos en cola que fallaron.
+
+
+TABLA: alumnos
+--------------
+
+Proposito:
+Guarda los datos personales, escolares y de contacto de los alumnos.
+
+Columnas:
+
+- id
+  Identificador interno autoincremental.
+
+- matricula
+  Matricula unica del alumno. No se puede repetir.
+
+- nombre
+  Nombre o nombres del alumno.
+
+- apellido_paterno
+  Apellido paterno.
+
+- apellido_materno
+  Apellido materno.
+
+- correo
+  Correo del alumno. Puede quedar vacio.
+
+- correo_tutor
+  Correo del padre, madre o tutor. Se usa para mandar notificaciones cuando el alumno registra entrada o salida.
+  Puede quedar vacio.
+
+- telefono
+  Telefono de contacto del alumno. Puede quedar vacio.
+
+- grupo
+  Grupo escolar del alumno, por ejemplo 1A.
+
+- semestre
+  Semestre del alumno. Es un numero pequeno, normalmente del 1 al 6.
+
+- turno
+  Turno del alumno. Solo acepta Matutino o Vespertino.
+
+- foto
+  Ruta o nombre del archivo de fotografia del alumno. Puede quedar vacio.
+
+- estado
+  Indica si el alumno esta activo. Por defecto es verdadero.
+
+- created_at
+  Fecha y hora en que se creo el registro.
+
+- updated_at
+  Fecha y hora de la ultima actualizacion.
+
+Relaciones:
+- Un alumno puede tener muchas asistencias.
+- Si se borra un alumno, se borran tambien sus asistencias por la relacion configurada en la tabla asistencias.
+
+
+TABLA: asistencias
+------------------
+
+Proposito:
+Guarda el control diario de asistencia de los alumnos.
+
+Columnas:
+
+- id
+  Identificador interno autoincremental.
+
+- alumno_id
+  Referencia al alumno que pertenece a esta asistencia.
+
+- fecha
+  Dia de la asistencia.
+
+- hora_entrada
+  Hora en que el alumno registro su entrada. Puede quedar vacia.
+
+- hora_salida
+  Hora en que el alumno registro su salida. Puede quedar vacia.
+
+- estado
+  Estado de asistencia. Puede ser Presente, Retardo o Falta.
+  Por defecto queda como Presente.
+
+- created_at
+  Fecha y hora en que se creo el registro.
+
+- updated_at
+  Fecha y hora de la ultima actualizacion.
+
+Reglas importantes:
+- La combinacion alumno_id + fecha es unica.
+  Esto significa que un alumno solo puede tener un registro de asistencia por dia.
+
+- alumno_id esta relacionado con alumnos.id.
+  Si un alumno se elimina, sus asistencias tambien se eliminan automaticamente.
+
+Uso en el sistema:
+- El scanner crea o actualiza registros en esta tabla.
+- El apartado Reportes de Filament muestra, filtra, edita y elimina registros de esta tabla.
+
+
+TABLA: configuraciones
+----------------------
+
+Proposito:
+Guarda configuracion general del sistema escolar.
+
+Columnas:
+
+- id
+  Identificador interno.
+
+- nombre_institucion
+  Nombre de la institucion. Por defecto: Preparatoria del Mariscal.
+
+- correo_contacto
+  Correo general de contacto. Puede quedar vacio.
+
+- logo
+  Ruta o nombre del archivo del logo. Puede quedar vacio.
+
+- hora_entrada
+  Hora oficial de entrada.
+
+- hora_limite
+  Hora limite para considerar entrada normal o retardo.
+
+- hora_salida
+  Hora oficial de salida.
+
+- qr_mostrar_nombre
+  Indica si el QR debe mostrar el nombre del alumno.
+
+- qr_mostrar_grupo
+  Indica si el QR debe mostrar el grupo del alumno.
+
+- qr_mostrar_foto
+  Indica si el QR debe mostrar la fotografia del alumno.
+
+- created_at
+  Fecha y hora en que se creo el registro.
+
+- updated_at
+  Fecha y hora de la ultima actualizacion.
+
+Uso en el sistema:
+- El modelo Configuracion usa el metodo actual() para buscar o crear la configuracion con id 1.
+- La pagina Configuracion de Filament edita estos datos.
+
+
+TABLA: users
+------------
+
+Proposito:
+Guarda los usuarios del sistema que pueden iniciar sesion en Filament.
+
+Columnas:
+
+- id
+  Identificador interno.
+
+- name
+  Nombre del usuario.
+
+- email
+  Correo del usuario. Es unico.
+
+- email_verified_at
+  Fecha de verificacion del correo. Puede quedar vacia.
+
+- password
+  Contrasena cifrada.
+
+- remember_token
+  Token para recordar sesion.
+
+- created_at
+  Fecha y hora de creacion.
+
+- updated_at
+  Fecha y hora de actualizacion.
+
+
+TABLA: password_reset_tokens
+----------------------------
+
+Proposito:
+Tabla interna de Laravel para recuperacion de contrasena.
+
+Columnas:
+
+- email
+  Correo del usuario. Es la llave primaria.
+
+- token
+  Token temporal de recuperacion.
+
+- created_at
+  Fecha y hora de creacion del token.
+
+
+TABLA: sessions
+---------------
+
+Proposito:
+Guarda sesiones activas de usuarios cuando Laravel usa base de datos para sesiones.
+
+Columnas:
+
+- id
+  Identificador de la sesion.
+
+- user_id
+  Usuario relacionado con la sesion. Puede quedar vacio.
+
+- ip_address
+  IP desde donde se inicio la sesion.
+
+- user_agent
+  Navegador o dispositivo usado.
+
+- payload
+  Datos internos de la sesion.
+
+- last_activity
+  Fecha/hora de ultima actividad en formato timestamp.
+
+
+TABLA: cache
+------------
+
+Proposito:
+Tabla interna de Laravel para guardar cache.
+
+Columnas:
+
+- key
+  Llave del dato cacheado.
+
+- value
+  Valor guardado.
+
+- expiration
+  Momento en que expira el cache.
+
+
+TABLA: cache_locks
+------------------
+
+Proposito:
+Tabla interna de Laravel para bloqueos temporales de cache.
+
+Columnas:
+
+- key
+  Llave del bloqueo.
+
+- owner
+  Propietario del bloqueo.
+
+- expiration
+  Momento en que expira el bloqueo.
+
+
+TABLA: jobs
+-----------
+
+Proposito:
+Tabla interna de Laravel para trabajos en cola.
+
+Columnas:
+
+- id
+  Identificador del trabajo.
+
+- queue
+  Nombre de la cola.
+
+- payload
+  Datos internos del trabajo.
+
+- attempts
+  Numero de intentos realizados.
+
+- reserved_at
+  Momento en que fue reservado para ejecutarse.
+
+- available_at
+  Momento en que estara disponible para ejecutarse.
+
+- created_at
+  Momento en que fue creado.
+
+
+TABLA: job_batches
+------------------
+
+Proposito:
+Tabla interna de Laravel para grupos de trabajos en cola.
+
+Columnas:
+
+- id
+  Identificador del grupo.
+
+- name
+  Nombre del grupo.
+
+- total_jobs
+  Total de trabajos.
+
+- pending_jobs
+  Trabajos pendientes.
+
+- failed_jobs
+  Trabajos fallidos.
+
+- failed_job_ids
+  Identificadores de trabajos fallidos.
+
+- options
+  Opciones internas del grupo.
+
+- cancelled_at
+  Momento de cancelacion, si aplica.
+
+- created_at
+  Momento de creacion.
+
+- finished_at
+  Momento de finalizacion, si aplica.
+
+
+TABLA: failed_jobs
+------------------
+
+Proposito:
+Tabla interna de Laravel para registrar trabajos en cola que fallaron.
+
+Columnas:
+
+- id
+  Identificador interno.
+
+- uuid
+  Identificador unico del trabajo fallido.
+
+- connection
+  Conexion usada por la cola.
+
+- queue
+  Nombre de la cola.
+
+- payload
+  Datos internos del trabajo.
+
+- exception
+  Error registrado.
+
+- failed_at
+  Fecha y hora del fallo.
+
+
+MIGRACIONES DEL SISTEMA
+=======================
+
+Las migraciones son archivos de Laravel que crean o modifican tablas.
+Se ejecutan con:
+
+php artisan migrate
+
+
+1. 0001_01_01_000000_create_users_table.php
+-------------------------------------------
+
+Crea las tablas:
+
+- users
+- password_reset_tokens
+- sessions
+
+Uso:
+Permite manejar usuarios, recuperacion de contrasena y sesiones del sistema.
+
+Rollback:
+Si se revierte, elimina users, password_reset_tokens y sessions.
+
+
+2. 0001_01_01_000001_create_cache_table.php
+-------------------------------------------
+
+Crea las tablas:
+
+- cache
+- cache_locks
+
+Uso:
+Laravel las usa para guardar cache y bloqueos temporales.
+
+Rollback:
+Si se revierte, elimina cache y cache_locks.
+
+
+3. 0001_01_01_000002_create_jobs_table.php
+------------------------------------------
+
+Crea las tablas:
+
+- jobs
+- job_batches
+- failed_jobs
+
+Uso:
+Laravel las usa para trabajos en segundo plano o colas.
+
+Rollback:
+Si se revierte, elimina jobs, job_batches y failed_jobs.
+
+
+4. 2026_07_02_152015_create_alumnos_table.php
+---------------------------------------------
+
+Crea la tabla:
+
+- alumnos
+
+Campos principales:
+matricula, nombre, apellidos, correo, telefono, grupo, semestre, turno, foto y estado.
+
+Reglas:
+- matricula es unica.
+- turno solo acepta Matutino o Vespertino.
+- estado queda activo por defecto.
+
+Rollback:
+Si se revierte, elimina la tabla alumnos.
+
+
+5. 2026_07_02_160000_create_asistencias_table.php
+-------------------------------------------------
+
+Crea la tabla:
+
+- asistencias
+
+Campos principales:
+alumno_id, fecha, hora_entrada, hora_salida y estado.
+
+Reglas:
+- alumno_id se relaciona con alumnos.id.
+- Si se borra un alumno, se borran sus asistencias.
+- Cada alumno solo puede tener un registro por fecha.
+- estado solo acepta Presente, Retardo o Falta.
+
+Rollback:
+Si se revierte, elimina la tabla asistencias.
+
+
+6. 2026_07_02_160100_create_configuraciones_table.php
+-----------------------------------------------------
+
+Crea la tabla:
+
+- configuraciones
+
+Campos principales:
+nombre_institucion, correo_contacto, logo, horarios y opciones del QR.
+
+Uso:
+Guarda ajustes generales del sistema.
+
+Rollback:
+Si se revierte, elimina la tabla configuraciones.
+
+
+7. 2026_07_02_170000_add_correo_tutor_to_alumnos_table.php
+----------------------------------------------------------
+
+Modifica la tabla:
+
+- alumnos
+
+Cambio:
+Agrega la columna correo_tutor despues de correo.
+
+Uso:
+Permite guardar el correo del tutor para enviar notificaciones de entrada y salida.
+
+Rollback:
+Si se revierte, elimina la columna correo_tutor.
+
+
+RELACIONES ENTRE TABLAS
+=======================
+
+alumnos 1 - N asistencias
+
+Significa:
+Un alumno puede tener muchas asistencias.
+Una asistencia pertenece a un solo alumno.
+
+En base de datos:
+asistencias.alumno_id apunta a alumnos.id.
+
+Regla de eliminacion:
+Si se elimina un alumno, tambien se eliminan automaticamente sus asistencias.
+
+
+NOTAS IMPORTANTES PARA SUBIR A SERVIDOR
+=======================================
+
+1. Antes de usar el sistema en un servidor, se debe crear la base de datos MySQL.
+
+2. En el archivo .env se deben configurar los datos de conexion:
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nombre_de_la_base
+DB_USERNAME=usuario
+DB_PASSWORD=contrasena
+
+3. Despues se ejecuta:
+
+php artisan migrate
+
+4. Si ya existe una base de datos con informacion, se debe hacer respaldo antes de correr migraciones.
+
+5. Para que funcionen los correos al tutor, tambien se debe configurar MAIL_MAILER, MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD y MAIL_FROM_ADDRESS en .env.
+

@@ -1,0 +1,14 @@
+Importar la BD de la carpeta, esto generara la bd Mariscal con la tabla principal, esto es unicamente al inicio del proyecto y despues 
+ejecuta php artisan migrate para hacer la migraciones (NOTA: Usa migraciones de datos para que cuadre todo el sistema)
+
+//configuracion de la BD, mover archivo .env para configurar a la base, entra con pasw y no mediante soket
+DB_CONNECTION=mysql    //maria db ya preparado  
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=Mariscal
+DB_USERNAME=root
+DB_PASSWORD=Supersudo@
+//ya todo esta preparado solo configurar pasw y usser
+
+
+// version de filament 3.3
